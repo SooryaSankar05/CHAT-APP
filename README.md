@@ -1,19 +1,15 @@
 # ✨ Full Stack Realtime Chat App ✨
 
-![Demo App](/frontend/public/screenshot-for-readme.png)
-
-[Video Tutorial on Youtube](https://youtu.be/ntKkVrQqBYY)
-
 Highlights:
+## 🚀 Tech Stack & Features
 
-- 🌟 Tech stack: MERN + Socket.io + TailwindCSS + Daisy UI
-- 🎃 Authentication && Authorization with JWT
-- 👾 Real-time messaging with Socket.io
-- 🚀 Online user status
-- 👌 Global state management with Zustand
-- 🐞 Error handling both on the server and on the client
-- ⭐ At the end Deployment like a pro for FREE!
-- ⏳ And much more!
+- 🌟 MERN Stack (MongoDB, Express, React, Node.js)
+- 🔐 Authentication & Authorization using JWT
+- 💬 Real-time messaging with Socket.io
+- 🟢 Online user status tracking
+- 🎨 Styled with Tailwind CSS & DaisyUI
+- ⚡ Global state management using Zustand
+
 
 ### Setup .env file
 
