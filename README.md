@@ -1,6 +1,5 @@
 # ✨ Full Stack Realtime Chat App ✨
 
-Highlights:
 ## 🚀 Tech Stack & Features
 
 - 🌟 MERN Stack (MongoDB, Express, React, Node.js)
