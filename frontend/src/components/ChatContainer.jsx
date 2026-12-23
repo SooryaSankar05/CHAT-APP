@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { X } from "lucide-react";
 import { useChatStore } from "../store/useChatStore";
 import { useAuthStore } from "../store/useAuthStore";
 import { annotateMessages, formatMessageTime } from "../lib/utils";
@@ -40,7 +41,7 @@ const ChatContainer = () => {
       ) : (
         <div className="flex-1 overflow-y-auto px-3 py-4 sm:px-5">
           {rows.length === 0 && (
-            <p className="py-10 text-center text-sm text-base-content/50">
+            <p className="py-10 text-center text-sm text-base-content/50 [overflow-wrap:anywhere]">
               No messages yet. Say hi to {selectedUser.fullName.split(" ")[0]}!
             </p>
           )}
@@ -100,11 +101,16 @@ const ChatContainer = () => {
       <dialog ref={viewerRef} className="modal" onClose={() => setViewImage(null)}>
         {viewImage && (
           <div className="modal-box max-w-5xl bg-transparent p-0 shadow-none">
+            <form method="dialog" className="mb-2 flex justify-end">
+              <button className="btn btn-circle btn-neutral" aria-label="Close image">
+                <X className="size-5" />
+              </button>
+            </form>
             <img src={viewImage} alt="Attachment, full size" className="mx-auto max-h-[85dvh] rounded-lg" />
           </div>
         )}
         <form method="dialog" className="modal-backdrop bg-black/70">
-          <button aria-label="Close image">close</button>
+          <button tabIndex={-1} aria-hidden="true">close</button>
         </form>
       </dialog>
     </div>

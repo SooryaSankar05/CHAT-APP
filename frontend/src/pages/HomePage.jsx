@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { useChatStore } from "../store/useChatStore";
 
 import Sidebar from "../components/Sidebar";
@@ -5,7 +6,18 @@ import NoChatSelected from "../components/NoChatSelected";
 import ChatContainer from "../components/ChatContainer";
 
 const HomePage = () => {
-  const { selectedUser } = useChatStore();
+  const { selectedUser, setSelectedUser } = useChatStore();
+
+  // phones: an open chat gets its own history entry, so the phone's Back button returns to the list
+  useEffect(() => {
+    if (!selectedUser || window.matchMedia("(min-width: 1024px)").matches) return;
+    if (!window.history.state?.chatOpen) window.history.pushState({ ...window.history.state, chatOpen: true }, "");
+    const onPop = () => {
+      if (!window.history.state?.chatOpen) setSelectedUser(null);
+    };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, [selectedUser, setSelectedUser]);
 
   // phones show the list or the chat; lg+ shows both side by side
   return (

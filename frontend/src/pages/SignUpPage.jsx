@@ -60,7 +60,7 @@ const SignUpPage = () => {
           />
           <button
             type="button"
-            className="opacity-50 hover:opacity-100"
+            className="btn btn-ghost btn-circle btn-sm -mr-2 opacity-70"
             onClick={() => setShowPassword(!showPassword)}
             aria-label={showPassword ? "Hide password" : "Show password"}
           >

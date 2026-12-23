@@ -16,14 +16,14 @@ const Navbar = () => {
         </Link>
 
         <nav className="flex items-center gap-1">
-          <Link to="/settings" className="btn btn-ghost btn-sm max-sm:btn-circle" aria-label="Settings">
+          <Link to="/settings" className="btn btn-ghost max-sm:btn-circle sm:btn-sm" aria-label="Settings">
             <Settings className="size-5" />
             <span className="hidden sm:inline">Settings</span>
           </Link>
 
           {authUser && (
             <>
-              <Link to="/profile" className="btn btn-ghost btn-sm max-sm:btn-circle" aria-label="Profile">
+              <Link to="/profile" className="btn btn-ghost max-sm:btn-circle sm:btn-sm" aria-label={`Profile, ${authUser.fullName}`}>
                 <img
                   src={authUser.profilePic || "/avatar.png"}
                   alt=""
@@ -32,7 +32,7 @@ const Navbar = () => {
                 <span className="hidden sm:inline max-w-32 truncate">{authUser.fullName}</span>
               </Link>
 
-              <button className="btn btn-ghost btn-sm max-sm:btn-circle" onClick={logout} aria-label="Log out">
+              <button className="btn btn-ghost max-sm:btn-circle sm:btn-sm" onClick={logout} aria-label="Log out">
                 <LogOut className="size-5" />
                 <span className="hidden sm:inline">Log out</span>
               </button>

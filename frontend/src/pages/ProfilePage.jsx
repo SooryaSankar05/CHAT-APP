@@ -42,15 +42,15 @@ const ProfilePage = () => {
                 className="size-28 rounded-full object-cover ring-4 ring-base-200 sm:size-32"
               />
               <label
-                className={`btn btn-primary btn-circle btn-sm absolute bottom-1 right-1 ${
+                className={`btn btn-primary btn-circle btn-sm absolute bottom-1 right-1 focus-within:ring-2 focus-within:ring-primary focus-within:ring-offset-2 ${
                   isUpdatingProfile ? "pointer-events-none" : ""
                 }`}
-                aria-label="Change photo"
               >
                 {isUpdatingProfile ? <Loader2 className="size-4 animate-spin" /> : <Camera className="size-4" />}
                 <input
                   type="file"
                   className="sr-only"
+                  aria-label="Change photo"
                   accept="image/*"
                   onChange={handleImageUpload}
                   disabled={isUpdatingProfile}

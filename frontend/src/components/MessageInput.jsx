@@ -65,7 +65,7 @@ const MessageInput = () => {
           <button
             type="button"
             onClick={removeImage}
-            className="btn btn-circle btn-xs absolute -right-2 -top-2 border-base-300"
+            className="btn btn-circle btn-sm absolute -right-3 -top-3 border-base-300"
             aria-label="Remove image"
           >
             <X className="size-3" />

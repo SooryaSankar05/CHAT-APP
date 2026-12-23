@@ -31,14 +31,14 @@ const Sidebar = ({ className = "" }) => {
           <Search className="size-4 shrink-0 opacity-50" />
           <input
             type="search"
-            className="min-w-0 grow"
+            className="min-w-0 grow [&::-webkit-search-cancel-button]:hidden"
             placeholder="Search contacts"
             aria-label="Search contacts"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
           {query && (
-            <button type="button" onClick={() => setQuery("")} aria-label="Clear search" className="opacity-50 hover:opacity-100">
+            <button type="button" onClick={() => setQuery("")} aria-label="Clear search" className="btn btn-ghost btn-circle btn-sm -mr-2">
               <X className="size-4" />
             </button>
           )}
@@ -78,7 +78,7 @@ const Sidebar = ({ className = "" }) => {
                     <div className="relative shrink-0">
                       <img
                         src={user.profilePic || "/avatar.png"}
-                        alt={user.fullName}
+                        alt=""
                         className="size-11 rounded-full object-cover"
                       />
                       {isOnline && (

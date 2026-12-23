@@ -6,11 +6,12 @@ const ChatHeader = () => {
   const { selectedUser, setSelectedUser } = useChatStore();
   const { onlineUsers } = useAuthStore();
   const isOnline = onlineUsers.includes(selectedUser._id);
-  const close = () => setSelectedUser(null);
+  // on phones HomePage pushed a history entry for the open chat; going back pops it and closes the chat
+  const close = () => (window.history.state?.chatOpen ? window.history.back() : setSelectedUser(null));
 
   return (
     <div className="flex items-center gap-2 border-b border-base-300 bg-base-100 px-2 py-2 sm:px-4">
-      <button onClick={close} className="btn btn-ghost btn-circle btn-sm lg:hidden" aria-label="Back to contacts">
+      <button onClick={close} className="btn btn-ghost btn-circle lg:hidden" aria-label="Back to contacts">
         <ArrowLeft className="size-5" />
       </button>
 
@@ -28,7 +29,7 @@ const ChatHeader = () => {
         <p className={`text-xs ${isOnline ? "text-success" : "text-base-content/50"}`}>{isOnline ? "Online" : "Offline"}</p>
       </div>
 
-      <button onClick={close} className="btn btn-ghost btn-circle btn-sm hidden lg:inline-flex" aria-label="Close chat">
+      <button onClick={close} className="btn btn-ghost btn-circle hidden lg:inline-flex" aria-label="Close chat">
         <X className="size-5" />
       </button>
     </div>
