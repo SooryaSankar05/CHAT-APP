@@ -60,7 +60,7 @@ const ChatContainer = () => {
                   </div>
 
                   <div
-                    className={`chat-bubble max-w-[80%] ${isMine ? "chat-bubble-primary" : "bg-base-content/10 text-base-content"} ${
+                    className={`chat-bubble max-w-[80%] xl:max-w-3xl ${isMine ? "chat-bubble-primary" : "bg-base-content/10 text-base-content"} ${
                       lastInRun ? "" : "!rounded-2xl before:hidden"
                     }`}
                   >

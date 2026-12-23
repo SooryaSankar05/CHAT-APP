@@ -7,7 +7,7 @@ const Navbar = () => {
 
   return (
     <header className="fixed inset-x-0 top-0 z-40 h-14 border-b border-base-300 bg-base-100/80 backdrop-blur-lg">
-      <div className="mx-auto flex h-full max-w-7xl items-center justify-between px-3 sm:px-4">
+      <div className="flex h-full items-center justify-between px-3 sm:px-4">
         <Link to="/" className="flex items-center gap-2.5 rounded-lg transition-opacity hover:opacity-80">
           <div className="flex size-9 items-center justify-center rounded-xl bg-primary text-primary-content">
             <MessageSquare className="size-5" />
