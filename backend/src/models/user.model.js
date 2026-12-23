@@ -6,6 +6,8 @@ const userSchema = new mongoose.Schema(
       type: String,
       required: true,
       unique: true,
+      lowercase: true, // also applied to queries, so login ignores case
+      trim: true,
     },
     fullName: {
       type: String,
@@ -14,7 +16,6 @@ const userSchema = new mongoose.Schema(
     password: {
       type: String,
       required: true,
-      minlength: 6,
     },
     profilePic: {
       type: String,

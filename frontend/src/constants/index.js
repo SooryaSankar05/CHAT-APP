@@ -1,3 +1,5 @@
+export const MAX_IMAGE_BYTES = 5 * 1024 * 1024; // keep under backend express.json limit
+
 export const THEMES = [
   "light",
   "dark",
