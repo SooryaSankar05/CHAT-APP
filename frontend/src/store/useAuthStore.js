@@ -85,7 +85,8 @@ export const useAuthStore = create((set, get) => ({
 
   connectSocket: () => {
     const { authUser } = get();
-    if (!authUser || get().socket?.connected) return;
+    // a socket still connecting counts too, or a second call leaks one that keeps us "online"
+    if (!authUser || get().socket) return;
 
     const socket = io(); // same origin; the server reads the login cookie
 
@@ -96,6 +97,7 @@ export const useAuthStore = create((set, get) => ({
     });
   },
   disconnectSocket: () => {
-    if (get().socket?.connected) get().socket.disconnect();
+    get().socket?.disconnect();
+    set({ socket: null, onlineUsers: [] });
   },
 }));
