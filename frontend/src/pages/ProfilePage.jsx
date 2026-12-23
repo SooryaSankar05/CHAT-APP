@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useAuthStore } from "../store/useAuthStore";
-import { Camera, Mail, User } from "lucide-react";
+import { Camera, Loader2, Mail, User } from "lucide-react";
 import toast from "react-hot-toast";
 import { MAX_IMAGE_BYTES } from "../constants";
 
@@ -17,9 +17,7 @@ const ProfilePage = () => {
     }
 
     const reader = new FileReader();
-
     reader.readAsDataURL(file);
-
     reader.onload = async () => {
       const base64Image = reader.result;
       setSelectedImg(base64Image);
@@ -27,79 +25,65 @@ const ProfilePage = () => {
     };
   };
 
+  const rows = [
+    { icon: User, label: "Full name", value: authUser.fullName },
+    { icon: Mail, label: "Email", value: authUser.email },
+  ];
+
   return (
-    <div className="h-screen pt-20">
-      <div className="max-w-2xl mx-auto p-4 py-8">
-        <div className="bg-base-300 rounded-xl p-6 space-y-8">
-          <div className="text-center">
-            <h1 className="text-2xl font-semibold ">Profile</h1>
-            <p className="mt-2">Your profile information</p>
-          </div>
-
-          {/* avatar upload section */}
-
-          <div className="flex flex-col items-center gap-4">
+    <div className="min-h-dvh px-4 pb-10 pt-20">
+      <div className="mx-auto max-w-xl space-y-4">
+        <div className="card border border-base-300 bg-base-100 shadow-sm">
+          <div className="card-body items-center gap-4 text-center">
             <div className="relative">
               <img
                 src={selectedImg || authUser.profilePic || "/avatar.png"}
-                alt="Profile"
-                className="size-32 rounded-full object-cover border-4 "
+                alt="Your profile photo"
+                className="size-28 rounded-full object-cover ring-4 ring-base-200 sm:size-32"
               />
               <label
-                htmlFor="avatar-upload"
-                className={`
-                  absolute bottom-0 right-0 
-                  bg-base-content hover:scale-105
-                  p-2 rounded-full cursor-pointer 
-                  transition-all duration-200
-                  ${isUpdatingProfile ? "animate-pulse pointer-events-none" : ""}
-                `}
+                className={`btn btn-primary btn-circle btn-sm absolute bottom-1 right-1 ${
+                  isUpdatingProfile ? "pointer-events-none" : ""
+                }`}
+                aria-label="Change photo"
               >
-                <Camera className="w-5 h-5 text-base-200" />
+                {isUpdatingProfile ? <Loader2 className="size-4 animate-spin" /> : <Camera className="size-4" />}
                 <input
                   type="file"
-                  id="avatar-upload"
-                  className="hidden"
+                  className="sr-only"
                   accept="image/*"
                   onChange={handleImageUpload}
                   disabled={isUpdatingProfile}
                 />
               </label>
             </div>
-            <p className="text-sm text-zinc-400">
-              {isUpdatingProfile ? "Uploading..." : "Click the camera icon to update your photo"}
-            </p>
-          </div>
-
-          <div className="space-y-6">
-            <div className="space-y-1.5">
-              <div className="text-sm text-zinc-400 flex items-center gap-2">
-                <User className="w-4 h-4" />
-                Full Name
-              </div>
-              <p className="px-4 py-2.5 bg-base-200 rounded-lg border">{authUser?.fullName}</p>
-            </div>
-
-            <div className="space-y-1.5">
-              <div className="text-sm text-zinc-400 flex items-center gap-2">
-                <Mail className="w-4 h-4" />
-                Email Address
-              </div>
-              <p className="px-4 py-2.5 bg-base-200 rounded-lg border">{authUser?.email}</p>
+            <div className="min-w-0 max-w-full">
+              <h1 className="truncate text-xl font-bold">{authUser.fullName}</h1>
+              <p className="text-sm text-base-content/60">
+                {isUpdatingProfile ? "Uploading photo..." : "Tap the camera to change your photo"}
+              </p>
             </div>
           </div>
+        </div>
 
-          <div className="mt-6 bg-base-300 rounded-xl p-6">
-            <h2 className="text-lg font-medium  mb-4">Account Information</h2>
-            <div className="space-y-3 text-sm">
-              <div className="flex items-center justify-between py-2 border-b border-zinc-700">
-                <span>Member Since</span>
-                <span>{authUser.createdAt && new Date(authUser.createdAt).toLocaleDateString()}</span>
+        <div className="card border border-base-300 bg-base-100 shadow-sm">
+          <div className="card-body gap-0 p-0">
+            {rows.map(({ icon: Icon, label, value }) => (
+              <div key={label} className="flex items-center gap-3 border-b border-base-300 px-5 py-4">
+                <Icon className="size-5 shrink-0 text-base-content/50" />
+                <div className="min-w-0">
+                  <div className="text-xs text-base-content/60">{label}</div>
+                  <div className="truncate font-medium">{value}</div>
+                </div>
               </div>
-              <div className="flex items-center justify-between py-2">
-                <span>Account Status</span>
-                <span className="text-green-500">Active</span>
-              </div>
+            ))}
+            <div className="flex items-center justify-between border-b border-base-300 px-5 py-4 text-sm">
+              <span className="text-base-content/60">Member since</span>
+              <span>{authUser.createdAt && new Date(authUser.createdAt).toLocaleDateString()}</span>
+            </div>
+            <div className="flex items-center justify-between px-5 py-4 text-sm">
+              <span className="text-base-content/60">Account status</span>
+              <span className="badge badge-success badge-sm">Active</span>
             </div>
           </div>
         </div>
