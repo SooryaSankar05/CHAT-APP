@@ -58,7 +58,7 @@ const SettingsPage = () => {
               <div className="space-y-1 bg-base-200/40 p-4">
                 {PREVIEW_MESSAGES.map((m) => (
                   <div key={m.id} className={`chat ${m.isSent ? "chat-end" : "chat-start"}`}>
-                    <div className={`chat-bubble text-sm ${m.isSent ? "chat-bubble-primary" : "bg-base-100 text-base-content"}`}>
+                    <div className={`chat-bubble text-sm ${m.isSent ? "chat-bubble-primary" : "bg-base-content/10 text-base-content"}`}>
                       {m.content}
                     </div>
                     <div className="chat-footer mt-1 text-[11px] text-base-content/50">12:00</div>

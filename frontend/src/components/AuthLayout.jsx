@@ -37,7 +37,7 @@ export const AuthLayout = ({ title, subtitle, children }) => (
           </div>
           {PREVIEW.map((m, i) => (
             <div key={i} className={`chat ${m.mine ? "chat-end" : "chat-start"}`}>
-              <div className={`chat-bubble ${m.mine ? "chat-bubble-primary" : "bg-base-100 text-base-content"}`}>{m.text}</div>
+              <div className={`chat-bubble ${m.mine ? "chat-bubble-primary" : "bg-base-content/10 text-base-content"}`}>{m.text}</div>
             </div>
           ))}
         </div>

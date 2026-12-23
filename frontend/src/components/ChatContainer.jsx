@@ -38,7 +38,7 @@ const ChatContainer = () => {
       {isMessagesLoading ? (
         <MessageSkeleton />
       ) : (
-        <div className="flex-1 overflow-y-auto bg-base-200/40 px-3 py-4 sm:px-5">
+        <div className="flex-1 overflow-y-auto px-3 py-4 sm:px-5">
           {rows.length === 0 && (
             <p className="py-10 text-center text-sm text-base-content/50">
               No messages yet. Say hi to {selectedUser.fullName.split(" ")[0]}!
@@ -59,7 +59,7 @@ const ChatContainer = () => {
                   </div>
 
                   <div
-                    className={`chat-bubble max-w-[80%] ${isMine ? "chat-bubble-primary" : "bg-base-100 text-base-content"} ${
+                    className={`chat-bubble max-w-[80%] ${isMine ? "chat-bubble-primary" : "bg-base-content/10 text-base-content"} ${
                       lastInRun ? "" : "!rounded-2xl before:hidden"
                     }`}
                   >
