@@ -1,91 +1,112 @@
+import { useEffect, useRef, useState } from "react";
 import { useChatStore } from "../store/useChatStore";
-import { useEffect, useRef } from "react";
+import { useAuthStore } from "../store/useAuthStore";
+import { annotateMessages, formatMessageTime } from "../lib/utils";
 
 import ChatHeader from "./ChatHeader";
 import MessageInput from "./MessageInput";
 import MessageSkeleton from "./skeletons/MessageSkeleton";
-import { useAuthStore } from "../store/useAuthStore";
-import { formatMessageTime } from "../lib/utils";
 
 const ChatContainer = () => {
-  const {
-    messages,
-    getMessages,
-    isMessagesLoading,
-    selectedUser,
-    subscribeToMessages,
-    unsubscribeFromMessages,
-  } = useChatStore();
+  const { messages, getMessages, isMessagesLoading, selectedUser, subscribeToMessages, unsubscribeFromMessages } =
+    useChatStore();
   const { authUser } = useAuthStore();
   const messageEndRef = useRef(null);
+  const viewerRef = useRef(null);
+  const [viewImage, setViewImage] = useState(null);
 
   useEffect(() => {
     getMessages(selectedUser._id);
-
     subscribeToMessages();
-
     return () => unsubscribeFromMessages();
   }, [selectedUser._id, getMessages, subscribeToMessages, unsubscribeFromMessages]);
 
   useEffect(() => {
-    if (messageEndRef.current && messages) {
-      messageEndRef.current.scrollIntoView({ behavior: "smooth" });
-    }
+    messageEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
 
-  if (isMessagesLoading) {
-    return (
-      <div className="flex-1 flex flex-col overflow-auto">
-        <ChatHeader />
-        <MessageSkeleton />
-        <MessageInput />
-      </div>
-    );
-  }
+  useEffect(() => {
+    if (viewImage) viewerRef.current?.showModal();
+  }, [viewImage]);
+
+  const rows = annotateMessages(messages);
 
   return (
-    <div className="flex-1 flex flex-col overflow-auto">
+    <div className="flex min-h-0 min-w-0 flex-1 flex-col">
       <ChatHeader />
 
-      <div className="flex-1 overflow-y-auto p-4 space-y-4">
-        {messages.map((message) => (
-          <div
-            key={message._id}
-            className={`chat ${message.senderId === authUser._id ? "chat-end" : "chat-start"}`}
-            ref={messageEndRef}
-          >
-            <div className=" chat-image avatar">
-              <div className="size-10 rounded-full border">
-                <img
-                  src={
-                    message.senderId === authUser._id
-                      ? authUser.profilePic || "/avatar.png"
-                      : selectedUser.profilePic || "/avatar.png"
-                  }
-                  alt="profile pic"
-                />
+      {isMessagesLoading ? (
+        <MessageSkeleton />
+      ) : (
+        <div className="flex-1 overflow-y-auto bg-base-200/40 px-3 py-4 sm:px-5">
+          {rows.length === 0 && (
+            <p className="py-10 text-center text-sm text-base-content/50">
+              No messages yet. Say hi to {selectedUser.fullName.split(" ")[0]}!
+            </p>
+          )}
+
+          {rows.map(({ message, dayLabel, lastInRun }, i) => {
+            const isMine = message.senderId === authUser._id;
+            const firstInRun = i === 0 || dayLabel || rows[i - 1].lastInRun;
+            const avatar = isMine ? authUser.profilePic : selectedUser.profilePic;
+            return (
+              <div key={message._id}>
+                {dayLabel && <div className="divider my-4 text-xs text-base-content/50">{dayLabel}</div>}
+
+                <div className={`chat ${isMine ? "chat-end" : "chat-start"} py-0.5 ${firstInRun ? "mt-2" : ""}`}>
+                  <div className={`chat-image ${lastInRun ? "" : "invisible"}`}>
+                    <img src={avatar || "/avatar.png"} alt="" className="size-8 rounded-full object-cover" />
+                  </div>
+
+                  <div
+                    className={`chat-bubble max-w-[80%] ${isMine ? "chat-bubble-primary" : "bg-base-100 text-base-content"} ${
+                      lastInRun ? "" : "!rounded-2xl before:hidden"
+                    }`}
+                  >
+                    {message.image && (
+                      <button
+                        type="button"
+                        onClick={() => setViewImage(message.image)}
+                        className="block"
+                        aria-label="Open image"
+                      >
+                        <img
+                          src={message.image}
+                          alt="Attachment"
+                          className={`max-h-72 rounded-lg object-cover ${message.text ? "mb-1.5" : ""}`}
+                        />
+                      </button>
+                    )}
+                    {message.text && (
+                      <p className="whitespace-pre-wrap [overflow-wrap:anywhere]">{message.text}</p>
+                    )}
+                  </div>
+
+                  {lastInRun && (
+                    <time className="chat-footer mt-1 text-[11px] text-base-content/50">
+                      {formatMessageTime(message.createdAt)}
+                    </time>
+                  )}
+                </div>
               </div>
-            </div>
-            <div className="chat-header mb-1">
-              <time className="text-xs opacity-50 ml-1">
-                {formatMessageTime(message.createdAt)}
-              </time>
-            </div>
-            <div className="chat-bubble flex flex-col">
-              {message.image && (
-                <img
-                  src={message.image}
-                  alt="Attachment"
-                  className="sm:max-w-[200px] rounded-md mb-2"
-                />
-              )}
-              {message.text && <p>{message.text}</p>}
-            </div>
-          </div>
-        ))}
-      </div>
+            );
+          })}
+          <div ref={messageEndRef} />
+        </div>
+      )}
 
       <MessageInput />
+
+      <dialog ref={viewerRef} className="modal" onClose={() => setViewImage(null)}>
+        {viewImage && (
+          <div className="modal-box max-w-5xl bg-transparent p-0 shadow-none">
+            <img src={viewImage} alt="Attachment, full size" className="mx-auto max-h-[85dvh] rounded-lg" />
+          </div>
+        )}
+        <form method="dialog" className="modal-backdrop bg-black/70">
+          <button aria-label="Close image">close</button>
+        </form>
+      </dialog>
     </div>
   );
 };
