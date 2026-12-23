@@ -1,84 +1,102 @@
 import { useEffect, useState } from "react";
+import { Search, X } from "lucide-react";
 import { useChatStore } from "../store/useChatStore";
 import { useAuthStore } from "../store/useAuthStore";
+import { filterContacts } from "../lib/utils";
 import SidebarSkeleton from "./skeletons/SidebarSkeleton";
-import { Users } from "lucide-react";
 
 const Sidebar = ({ className = "" }) => {
   const { getUsers, users, selectedUser, setSelectedUser, isUsersLoading } = useChatStore();
-
   const { onlineUsers, authUser } = useAuthStore();
-  const [showOnlineOnly, setShowOnlineOnly] = useState(false);
+  const [query, setQuery] = useState("");
+  const [onlineOnly, setOnlineOnly] = useState(false);
 
   useEffect(() => {
     getUsers();
   }, [getUsers]);
 
-  const filteredUsers = showOnlineOnly
-    ? users.filter((user) => onlineUsers.includes(user._id))
-    : users;
+  const contacts = filterContacts(users, { query, onlineOnly, onlineUsers });
+  const onlineCount = onlineUsers.filter((id) => id !== authUser._id).length;
 
-  if (isUsersLoading) return <SidebarSkeleton />;
+  let emptyText = "No contacts found";
+  if (users.length === 0) emptyText = "No contacts yet";
+  else if (onlineOnly && !query.trim()) emptyText = "Nobody is online right now";
 
   return (
-    <aside className={`h-full w-20 lg:w-72 border-r border-base-300 flex-col ${className}`}>
-      <div className="border-b border-base-300 w-full p-5">
-        <div className="flex items-center gap-2">
-          <Users className="size-6" />
-          <span className="font-medium hidden lg:block">Contacts</span>
-        </div>
-        {/* TODO: Online filter toggle */}
-        <div className="mt-3 hidden lg:flex items-center gap-2">
-          <label className="cursor-pointer flex items-center gap-2">
+    <aside className={`h-full w-full shrink-0 flex-col border-base-300 lg:w-80 lg:border-r ${className}`}>
+      <div className="space-y-3 border-b border-base-300 p-4">
+        <h2 className="text-xl font-bold">Chats</h2>
+
+        <label className="input input-sm input-bordered flex h-10 items-center gap-2 rounded-full">
+          <Search className="size-4 shrink-0 opacity-50" />
+          <input
+            type="search"
+            className="min-w-0 grow"
+            placeholder="Search contacts"
+            aria-label="Search contacts"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
+          {query && (
+            <button type="button" onClick={() => setQuery("")} aria-label="Clear search" className="opacity-50 hover:opacity-100">
+              <X className="size-4" />
+            </button>
+          )}
+        </label>
+
+        <div className="flex items-center justify-between text-sm">
+          <label className="flex cursor-pointer items-center gap-2">
             <input
               type="checkbox"
-              checked={showOnlineOnly}
-              onChange={(e) => setShowOnlineOnly(e.target.checked)}
-              className="checkbox checkbox-sm"
+              className="toggle toggle-success toggle-sm"
+              checked={onlineOnly}
+              onChange={(e) => setOnlineOnly(e.target.checked)}
             />
-            <span className="text-sm">Show online only</span>
+            Online only
           </label>
-          <span className="text-xs text-zinc-500">({onlineUsers.filter((id) => id !== authUser._id).length} online)</span>
+          <span className="text-base-content/60">{onlineCount} online</span>
         </div>
       </div>
 
-      <div className="overflow-y-auto w-full py-3">
-        {filteredUsers.map((user) => (
-          <button
-            key={user._id}
-            onClick={() => setSelectedUser(user)}
-            className={`
-              w-full p-3 flex items-center gap-3
-              hover:bg-base-300 transition-colors
-              ${selectedUser?._id === user._id ? "bg-base-300 ring-1 ring-base-300" : ""}
-            `}
-          >
-            <div className="relative mx-auto lg:mx-0">
-              <img
-                src={user.profilePic || "/avatar.png"}
-                alt={user.fullName}
-                className="size-12 object-cover rounded-full"
-              />
-              {onlineUsers.includes(user._id) && (
-                <span
-                  className="absolute bottom-0 right-0 size-3 bg-green-500 
-                  rounded-full ring-2 ring-zinc-900"
-                />
-              )}
-            </div>
-
-            {/* User info - only visible on larger screens */}
-            <div className="hidden lg:block text-left min-w-0">
-              <div className="font-medium truncate">{user.fullName}</div>
-              <div className="text-sm text-zinc-400">
-                {onlineUsers.includes(user._id) ? "Online" : "Offline"}
-              </div>
-            </div>
-          </button>
-        ))}
-
-        {filteredUsers.length === 0 && (
-          <div className="text-center text-zinc-500 py-4">No online users</div>
+      <div className="flex-1 overflow-y-auto">
+        {isUsersLoading ? (
+          <SidebarSkeleton />
+        ) : (
+          <ul className="space-y-1 p-2">
+            {contacts.map((user) => {
+              const isOnline = onlineUsers.includes(user._id);
+              const isSelected = selectedUser?._id === user._id;
+              return (
+                <li key={user._id}>
+                  <button
+                    onClick={() => setSelectedUser(user)}
+                    aria-current={isSelected || undefined}
+                    className={`flex w-full items-center gap-3 rounded-xl p-2.5 text-left transition-colors ${
+                      isSelected ? "bg-primary/10" : "hover:bg-base-200"
+                    }`}
+                  >
+                    <div className="relative shrink-0">
+                      <img
+                        src={user.profilePic || "/avatar.png"}
+                        alt={user.fullName}
+                        className="size-11 rounded-full object-cover"
+                      />
+                      {isOnline && (
+                        <span className="absolute bottom-0 right-0 size-3 rounded-full bg-success ring-2 ring-base-100" />
+                      )}
+                    </div>
+                    <div className="min-w-0">
+                      <div className={`truncate font-medium ${isSelected ? "text-primary" : ""}`}>{user.fullName}</div>
+                      <div className={`text-xs ${isOnline ? "text-success" : "text-base-content/50"}`}>
+                        {isOnline ? "Online" : "Offline"}
+                      </div>
+                    </div>
+                  </button>
+                </li>
+              );
+            })}
+            {contacts.length === 0 && <li className="py-10 text-center text-sm text-base-content/50">{emptyText}</li>}
+          </ul>
         )}
       </div>
     </aside>
