@@ -2,6 +2,7 @@ import { create } from "zustand";
 import { axiosInstance } from "../lib/axios.js";
 import toast from "react-hot-toast";
 import { io } from "socket.io-client";
+import { useChatStore } from "./useChatStore.js";
 
 export const useAuthStore = create((set, get) => ({
   authUser: null,
@@ -59,6 +60,8 @@ export const useAuthStore = create((set, get) => ({
     try {
       await axiosInstance.post("/auth/logout");
       set({ authUser: null });
+      // the next account on this browser must not see this one's open chat
+      useChatStore.setState({ selectedUser: null, messages: [], users: [] });
       toast.success("Logged out successfully");
       get().disconnectSocket();
     } catch (error) {

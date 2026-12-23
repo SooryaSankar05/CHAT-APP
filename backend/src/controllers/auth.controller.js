@@ -34,20 +34,43 @@ export const signup = async (req, res) => {
   }
 };
 
+// shortcut: per-process counter, one server only; move to Redis if we run several
+const MAX_FAILS = 10;
+const LOCK_MS = 15 * 60 * 1000;
+const failedLogins = new Map(); // "ip|email" -> { count, since }
+
 export const login = async (req, res) => {
   const { email, password } = req.body;
+  if (typeof email !== "string" || typeof password !== "string") {
+    return res.status(400).json({ message: "Email and password are required" });
+  }
+
+  const key = `${req.ip}|${email.trim().toLowerCase()}`;
+  const now = Date.now();
+  const entry = failedLogins.get(key);
+  if (entry && now - entry.since > LOCK_MS) failedLogins.delete(key);
+  else if (entry?.count >= MAX_FAILS) {
+    return res.status(429).json({ message: "Too many failed attempts. Try again in 15 minutes." });
+  }
+
+  const fail = () => {
+    const e = failedLogins.get(key) ?? { count: 0, since: now };
+    e.count++;
+    failedLogins.set(key, e);
+    if (failedLogins.size > 10_000) {
+      for (const [k, v] of failedLogins) if (now - v.since > LOCK_MS) failedLogins.delete(k);
+    }
+    return res.status(400).json({ message: "Invalid credentials" });
+  };
+
   try {
     const user = await User.findOne({ email });
-
-    if (!user) {
-      return res.status(400).json({ message: "Invalid credentials" });
-    }
+    if (!user) return fail();
 
     const isPasswordCorrect = await bcrypt.compare(password, user.password);
-    if (!isPasswordCorrect) {
-      return res.status(400).json({ message: "Invalid credentials" });
-    }
+    if (!isPasswordCorrect) return fail();
 
+    failedLogins.delete(key);
     generateToken(user._id, res);
 
     res.status(200).json({

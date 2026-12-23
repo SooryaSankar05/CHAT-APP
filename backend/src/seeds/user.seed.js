@@ -1,4 +1,5 @@
 import bcrypt from "bcryptjs";
+import mongoose from "mongoose";
 import { connectDB } from "../lib/db.js";
 import User from "../models/user.model.js";
 
@@ -90,10 +91,14 @@ const seedDatabase = async () => {
     await connectDB();
 
     const password = await bcrypt.hash("123456", 10);
-    await User.insertMany(seedUsers.map((user) => ({ ...user, password })));
+    // ordered: false keeps inserting past users that already exist
+    await User.insertMany(seedUsers.map((user) => ({ ...user, password })), { ordered: false });
     console.log("Database seeded successfully");
   } catch (error) {
-    console.error("Error seeding database:", error);
+    if (error.code === 11000) console.log("Seeded; users that already existed were skipped");
+    else console.error("Error seeding database:", error);
+  } finally {
+    await mongoose.disconnect();
   }
 };
 

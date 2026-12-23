@@ -70,7 +70,9 @@ test("auth, privacy and live delivery", async () => {
   res = await api("/auth/login", { body: { email: " ANN@test.com", password: "secret1" } });
   assert.equal(res.status, 200);
   res = await api("/auth/login", { body: { email: { $regex: "." }, password: "secret1" } });
-  assert.notEqual(res.status, 200);
+  assert.equal(res.status, 400);
+  res = await api("/auth/login", { body: { email: "ann@test.com" } });
+  assert.equal(res.status, 400);
 
   // bad token is 401, not 500
   res = await api("/auth/check", { cookie: "jwt=garbage" });
@@ -109,4 +111,18 @@ test("auth, privacy and live delivery", async () => {
   await api(`/messages/send/${ann._id}`, { cookie: bobCookie, body: { text: "hey" } });
   res = await api(`/messages/${bob._id}`, { cookie: annCookie });
   assert.deepEqual((await res.json()).map((m) => m.text), ["hi", "hey"]);
+
+  // empty or oversized messages are refused
+  res = await api(`/messages/send/${bob._id}`, { cookie: annCookie, body: {} });
+  assert.equal(res.status, 400);
+  res = await api(`/messages/send/${bob._id}`, { cookie: annCookie, body: { text: "x".repeat(2001) } });
+  assert.equal(res.status, 400);
+
+  // 10 wrong passwords lock the account for this client, even the right one
+  for (let i = 0; i < 10; i++) {
+    res = await api("/auth/login", { body: { email: "bob@test.com", password: "wrong" } });
+    assert.equal(res.status, 400);
+  }
+  res = await api("/auth/login", { body: { email: "BOB@test.com", password: "secret2" } });
+  assert.equal(res.status, 429);
 });

@@ -44,6 +44,10 @@ export const sendMessage = async (req, res) => {
     const { id: receiverId } = req.params;
     const senderId = req.user._id;
 
+    if (!(typeof text === "string" && text.trim()) && !image) {
+      return res.status(400).json({ message: "Message needs text or an image" });
+    }
+
     let imageUrl;
     if (image) {
       // Upload base64 image to cloudinary
@@ -64,6 +68,7 @@ export const sendMessage = async (req, res) => {
 
     res.status(201).json(newMessage);
   } catch (error) {
+    if (error.name === "ValidationError") return res.status(400).json({ message: error.message });
     console.log("Error in sendMessage controller: ", error.message);
     res.status(500).json({ message: "Internal server error" });
   }

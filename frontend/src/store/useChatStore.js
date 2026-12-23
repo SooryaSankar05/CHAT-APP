@@ -43,6 +43,7 @@ export const useChatStore = create((set, get) => ({
       }
     } catch (error) {
       toast.error(error.message);
+      throw error; // MessageInput keeps the text so the user can retry
     }
   },
 
